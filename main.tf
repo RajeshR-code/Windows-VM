@@ -6,6 +6,8 @@ resource "azurerm_resource_group" "myrg" {
 }
 
 resource "azurerm_virtual_network" "myvnet" {
+  depends_on = [ azurerm_resource_group.myrg ]
+
   for_each            = var.myinfradetails
   name                = each.value.vnet_name
   location            = each.value.rg_location
@@ -14,6 +16,9 @@ resource "azurerm_virtual_network" "myvnet" {
 }
 
 resource "azurerm_subnet" "mysubnet"{
+  
+  depends_on = [ azurerm_resource_group.myrg,azurerm_virtual_network.myvnet ]
+
   for_each             = var.myinfradetails
   name                 = each.value.subnet_name
   resource_group_name  = each.value.rg_name
@@ -22,6 +27,9 @@ resource "azurerm_subnet" "mysubnet"{
 }
 
 resource "azurerm_public_ip" "mypublicip" {
+  
+  depends_on = [ azurerm_resource_group.myrg ]
+
     for_each          = var.myinfradetails
   name                = each.value.publicIpName
   resource_group_name = each.value.rg_name
@@ -30,6 +38,8 @@ resource "azurerm_public_ip" "mypublicip" {
 }
 
 resource "azurerm_network_interface" "mynic" {
+  
+  depends_on = [ azurerm_resource_group.myrg,azurerm_virtual_network.myvnet,azurerm_subnet.mysubnet ]
   for_each            = var.myinfradetails
   name                = each.value.nic_name
   location            = each.value.rg_location
@@ -44,6 +54,9 @@ resource "azurerm_network_interface" "mynic" {
 }
 
 resource "azurerm_windows_virtual_machine" "rr-winvm" {
+
+  depends_on = [ azurerm_resource_group.myrg,azurerm_virtual_network.myvnet,azurerm_subnet.mysubnet,azurerm_network_interface.mynic ]
+  
   for_each            = var.myinfradetails
   name                = each.value.vm_name
   resource_group_name = each.value.rg_name
